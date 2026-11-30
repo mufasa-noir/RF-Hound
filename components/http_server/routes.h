@@ -1,8 +1,8 @@
 #pragma once
 #include "esp_http_server.h"
 #include "esp_err.h"
+#include "components.h"
 
-extern bool main_opt_checker;
-
-esp_err_t route_main_menu_register(httpd_handle_t s);
-void route_main_menu_deregister(httpd_handle_t s);
+void register_handler(httpd_handle_t server, route_entry_t *routes, size_t route_count, const char *route_name);
+void deregister_handler(httpd_handle_t server, route_entry_t *routes, size_t route_count, const char *route_name);
+extern const route_entry_t routes[];

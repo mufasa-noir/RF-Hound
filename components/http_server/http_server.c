@@ -11,7 +11,8 @@ esp_err_t server_start(void){
     ESP_ERROR_CHECK(httpd_start(&server, &config));
 
     if (!main_opt_checker){
-        ESP_ERROR_CHECK(route_main_menu_register(server));
+        ESP_ERROR_CHECK(register_handler(server, routes, sizeof(routes) / sizeof(routes[0]), "main_menu"));
+        main_opt_checker = true;
     }
 
     return ESP_OK;
