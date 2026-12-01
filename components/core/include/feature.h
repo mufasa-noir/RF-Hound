@@ -25,8 +25,8 @@ typedef struct feature_category {
 extern const feature_category_t *const g_categories[];
 extern const size_t g_category_count;
 
-extern const feature_t *const g_features[];
-extern const size_t g_feature_count;
+extern const feature_t *const wifi_features[];
+
 extern const feature_t *feature_lookup(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data);
 
 #ifdef __cplusplus

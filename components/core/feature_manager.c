@@ -9,6 +9,8 @@ const feature_category_t *const g_categories[] = {
     &g_category_ble,
 };
 
+const size_t g_category_count = sizeof(g_categories) / sizeof(g_categories[0]);
+
 void feature_lookup(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data) {
     const char *name = (const char *)event_data;
     for (size_t i = 0; i < g_category_count; i++)
