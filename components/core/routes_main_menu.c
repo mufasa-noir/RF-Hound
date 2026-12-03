@@ -17,7 +17,6 @@ static esp_err_t option_handler(httpd_req_t *req){
     }
     ESP_LOGI(TAG, "Selected mode: %s", mode);
     ESP_ERROR_CHECK(esp_event_post(MAIN_MENU_EVENT, MAIN_MENU_OPTION_SELECTED, (void *)mode, strlen(mode) + 1, portMAX_DELAY));
-    bool main_opt_checker = true;
 
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_send(req, "{\"ok\":true}", HTTPD_RESP_USE_STRLEN);
@@ -49,5 +48,7 @@ esp_err_t route_main_menu_register(httpd_handle_t s) {
     return ESP_OK;
 }
 void route_main_menu_deregister(httpd_handle_t s) {
-
+    ESP_ERROR_CHECK(esp_event_handler_unregister(MAIN_MENU_EVENT, MAIN_MENU_OPTION_SELECTED, (esp_event_handler_t)feature_lookup));
+    ESP_ERROR_CHECK(httpd_unregister_uri_handler(s, &root));
+    ESP_ERROR_CHECK(httpd_unregister_uri_handler(s, &option));
 }
