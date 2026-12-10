@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF Hound — Dashboard</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #2a3140;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #3fb950;
+    --wifi: #58a6ff;
+    --ble: #bc8cff;
+    --danger: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand h1 { font-size: 18px; margin: 0; letter-spacing: 1px; }
+  .brand h1 span { color: var(--accent); }
+  .status {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted);
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 50% { opacity: .4; } }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(260px, 380px));
+    gap: 20px;
+    width: 100%;
+    max-width: 820px;
+  }
+  @media (max-width: 640px) {
+    .options { grid-template-columns: 1fr; }
+  }
+
+  .option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 28px 24px 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .option:hover { background: #1a2130; transform: translateY(-2px); }
+  .option:active { transform: translateY(0) scale(.99); }
+  .option:focus-visible { outline: 2px solid var(--wifi); outline-offset: 2px; }
+
+  .option.wifi:hover { border-color: var(--wifi); box-shadow: 0 0 0 1px var(--wifi) inset; }
+  .option.ble:hover  { border-color: var(--ble);  box-shadow: 0 0 0 1px var(--ble) inset; }
+
+  .option:disabled,
+  .option[aria-busy="true"] {
+    cursor: wait;
+    opacity: .55;
+    transform: none;
+  }
+  .option:disabled:hover,
+  .option[aria-busy="true"]:hover {
+    background: var(--panel);
+    transform: none;
+    box-shadow: none;
+  }
+
+  .icon {
+    font-size: 26px; line-height: 1;
+    width: 52px; height: 52px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    margin-bottom: 4px;
+  }
+  .wifi .icon { background: rgba(88,166,255,.12); color: var(--wifi); }
+  .ble  .icon { background: rgba(188,140,255,.12); color: var(--ble); }
+
+  .option h2 { font-size: 19px; margin: 0; letter-spacing: .5px; }
+  .option p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+  .arrow {
+    position: absolute; top: 26px; right: 22px;
+    font-size: 18px; color: var(--muted); transition: transform .15s, color .15s;
+  }
+  .option:hover .arrow { transform: translateX(4px); }
+  .wifi:hover .arrow { color: var(--wifi); }
+  .ble:hover  .arrow { color: var(--ble);  }
+
+  footer {
+    text-align: center; font-size: 11px; color: var(--muted);
+    padding: 16px 20px; border-top: 1px solid var(--border);
+  }
+  #toast {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 10px 18px; border-radius: 6px; font-size: 12px;
+    transition: transform .25s; pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.error { border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>RF<span>HOUND</span></h1></div>
+  <div class="status"><span class="dot"></span> AP online &middot; dashboard</div>
+</header>
+
+<main>
+  <div class="options">
+    <button class="option wifi" type="button" data-mode="wifi">
+      <span class="arrow">&rsaquo;</span>
+      <span class="icon">&#9678;</span>
+      <h2>WiFi Pentesting</h2>
+      <p>Scanning, deauth detection and testing, handshake capture, evil twin and portal, beacon flood, packet monitoring.</p>
+    </button>
+
+    <button class="option ble" type="button" data-mode="ble">
+      <span class="arrow">&rsaquo;</span>
+      <span class="icon">&#9887;</span>
+      <h2>Bluetooth Pentesting</h2>
+      <p>BLE discovery and fingerprinting, advertising spam, and HID input injection.</p>
+    </button>
+  </div>
+</main>
+
+<footer>
+  RF Hound v1 &mdash; for authorized testing only. Use on networks and devices you own or have explicit permission to test.
+</footer>
+
+<div id="toast"></div>
+
+<script>
+  "use strict";
+
+  const OPTION_ENDPOINT = "/option";
+  const REQUEST_TIMEOUT_MS = 5000;
+  const labels = { wifi: "WiFi Pentesting", ble: "Bluetooth Pentesting" };
+
+  const buttons = Array.from(document.querySelectorAll(".option"));
+  buttons.forEach(btn => btn.addEventListener("click", () => selectOption(btn)));
+
+  async function selectOption(btn) {
+    const mode = btn.dataset.mode;
+    if (!mode) return;
+
+    buttons.forEach(b => { b.disabled = true; });
+    btn.setAttribute("aria-busy", "true");
+    toast("Sending " + (labels[mode] || mode) + " ...");
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(OPTION_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ option: mode }),
+        signal: controller.signal
+      });
+
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      toast((labels[mode] || mode) + " selected");
+    } catch (err) {
+      const msg = err.name === "AbortError" ? "request timed out" : err.message;
+      toast("Failed: " + msg, true);
+    } finally {
+      clearTimeout(timer);
+      buttons.forEach(b => { b.disabled = false; });
+      btn.removeAttribute("aria-busy");
+    }
+  }
+
+  let toastTimer;
+  function toast(msg, isError) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.toggle("error", Boolean(isError));
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+  }
+</script>
+</body>
+</html>
