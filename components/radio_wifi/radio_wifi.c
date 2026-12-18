@@ -11,9 +11,9 @@
 #define WIFI_STA_MAX_CONN CONFIG_ESP_MAX_STA_CONN
 
 const char *TAG = "radio-wifi";
-static bool wifi_initialized = false;
+static bool wifiInitialized = false;
 
-esp_err_t radio_wifi_init(void){
+esp_err_t radioWifiInit(void){
     esp_netif_create_default_wifi_ap();
 
     wifi_init_config_t config = WIFI_INIT_CONFIG_DEFAULT();
@@ -35,28 +35,28 @@ esp_err_t radio_wifi_init(void){
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_FLASH));
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_LOGI(TAG, "Wifi AP is up for dashboard access.");
-    wifi_initialized = true;
+    wifiInitialized = true;
     return ESP_OK;
 }
 
-esp_err_t radio_wifi_deinit(void){
+esp_err_t radioWifiDeinit(void){
     ESP_ERROR_CHECK(esp_wifi_stop());
     ESP_ERROR_CHECK(esp_wifi_deinit());
     ESP_LOGI(TAG, "Wifi AP is down.");
-    wifi_initialized = false;
+    wifiInitialized = false;
     return ESP_OK;
 }
 
-esp_err_t wifi_start(void *arg){
-    if (!wifi_initialized) {
-       ESP_ERROR_CHECK(radio_wifi_init());
+esp_err_t wifiStart(void *arg){
+    if (!wifiInitialized) {
+       ESP_ERROR_CHECK(radioWifiInit());
     }
-    register_handler((httpd_handle_t)arg, routes, sizeof(routes) / sizeof(routes[0]), "wifi");
+    registerHandler((httpd_handle_t)arg, routes, sizeof(routes) / sizeof(routes[0]), "wifi");
     return ESP_OK;
 }
 
-void wifi_stop(void){
-    if (wifi_initialized) {
-        radio_wifi_deinit();
+void wifiStop(void){
+    if (wifiInitialized) {
+        radioWifiDeinit();
     }
 }
