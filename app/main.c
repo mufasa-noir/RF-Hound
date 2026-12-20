@@ -19,9 +19,9 @@ void app_main(void) {
     }
     ESP_ERROR_CHECK(ret);
 
-    if (radio_wifi_init() == ESP_OK) {
+    if (radioWifiInit() == ESP_OK) {
         ESP_LOGE(TAG, "Wi-Fi initialized successfully.");
-        if (server_start() == ESP_OK) {
+        if (serverStart() == ESP_OK) {
             ESP_LOGI(TAG, "HTTP server started successfully.");
         } else {
             ESP_LOGE(TAG, "Failed to start HTTP server.");
