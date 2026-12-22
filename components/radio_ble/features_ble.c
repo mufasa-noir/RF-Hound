@@ -1,7 +1,7 @@
-#include feature.h
+#include "feature.h"
 
-const feature_category_t g_category_ble = {
+const featureCategory_t gCategoryBle = {
     .name = "ble",
-    .enter = ble_start,
-    .exit = ble_stop,
-}
+    .enter = bleStart,
+    .exit = bleStop,
+};
