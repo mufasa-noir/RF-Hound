@@ -2,22 +2,22 @@
 #include "esp_log.h"
 
 const char *TAG = "HTTP-SERVER";
-bool main_opt_checker = false;
+bool mainOptChecker = false;
 
-esp_err_t server_start(void){
+esp_err_t serverStart(void){
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     httpd_handle_t server = NULL;
 
     ESP_ERROR_CHECK(httpd_start(&server, &config));
 
-    if (!main_opt_checker){
-        ESP_ERROR_CHECK(register_handler(server, routes, sizeof(routes) / sizeof(routes[0]), "main_menu"));
-        main_opt_checker = true;
+    if (!mainOptChecker){
+        if (registerHandler(server, routes, sizeof(routes) / sizeof(routes[0]), "main_menu") == ESP_OK) {
+            mainOptChecker = true;
+        }
     }
-
     return ESP_OK;
 }
 
-esp_err_t server_stop(void){
+void serverStop(void){
     return ESP_OK;
 }
